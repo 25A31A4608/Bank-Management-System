@@ -1,0 +1,159 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+class Account {
+public:
+    int accNo;
+    string name;
+    float balance;
+
+    void createAccount() {
+        cout << "Enter Account Number: ";
+        cin >> accNo;
+        cout << "Enter Name: ";
+        cin >> name;
+        cout << "Enter Initial Balance: ";
+        cin >> balance;
+    }
+
+    void display() {
+        cout << "Acc No: " << accNo 
+             << ", Name: " << name 
+             << ", Balance: " << balance << endl;
+    }
+};
+
+// Add account
+void addAccount() {
+    Account a;
+    ofstream file("accounts.txt", ios::app);
+    a.createAccount();
+    file << a.accNo << " " << a.name << " " << a.balance << endl;
+    file.close();
+    cout << "Account Created Successfully!\n";
+}
+
+// View all accounts
+void viewAccounts() {
+    Account a;
+    ifstream file("accounts.txt");
+    while (file >> a.accNo >> a.name >> a.balance) {
+        a.display();
+    }
+    file.close();
+}
+
+// Search account
+void searchAccount() {
+    int num;
+    bool found = false;
+    Account a;
+
+    cout << "Enter Account Number: ";
+    cin >> num;
+
+    ifstream file("accounts.txt");
+    while (file >> a.accNo >> a.name >> a.balance) {
+        if (a.accNo == num) {
+            a.display();
+            found = true;
+            break;
+        }
+    }
+    file.close();
+
+    if (!found)
+        cout << "Account not found!\n";
+}
+
+// Deposit money
+void deposit() {
+    int num;
+    float amount;
+    Account a;
+
+    cout << "Enter Account Number: ";
+    cin >> num;
+    cout << "Enter Amount to Deposit: ";
+    cin >> amount;
+
+    ifstream file("accounts.txt");
+    ofstream temp("temp.txt");
+
+    while (file >> a.accNo >> a.name >> a.balance) {
+        if (a.accNo == num) {
+            a.balance += amount;
+        }
+        temp << a.accNo << " " << a.name << " " << a.balance << endl;
+    }
+
+    file.close();
+    temp.close();
+
+    remove("accounts.txt");
+    rename("temp.txt", "accounts.txt");
+
+    cout << "Amount Deposited!\n";
+}
+
+// Withdraw money
+void withdraw() {
+    int num;
+    float amount;
+    Account a;
+
+    cout << "Enter Account Number: ";
+    cin >> num;
+    cout << "Enter Amount to Withdraw: ";
+    cin >> amount;
+
+    ifstream file("accounts.txt");
+    ofstream temp("temp.txt");
+
+    while (file >> a.accNo >> a.name >> a.balance) {
+        if (a.accNo == num) {
+            if (a.balance >= amount) {
+                a.balance -= amount;
+            } else {
+                cout << "Insufficient Balance!\n";
+            }
+        }
+        temp << a.accNo << " " << a.name << " " << a.balance << endl;
+    }
+
+    file.close();
+    temp.close();
+
+    remove("accounts.txt");
+    rename("temp.txt", "accounts.txt");
+
+    cout << "Transaction Completed!\n";
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n--- BANK MENU ---\n";
+        cout << "1. Create Account\n";
+        cout << "2. View Accounts\n";
+        cout << "3. Search Account\n";
+        cout << "4. Deposit\n";
+        cout << "5. Withdraw\n";
+        cout << "6. Exit\n";
+        cout << "Enter Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: addAccount(); break;
+            case 2: viewAccounts(); break;
+            case 3: searchAccount(); break;
+            case 4: deposit(); break;
+            case 5: withdraw(); break;
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
